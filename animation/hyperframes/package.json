@@ -1,0 +1,13 @@
+{
+  "name": "channel-hyperframes",
+  "private": true,
+  "description": "HyperFrames 工作區:片尾工具卡等設計動畫,說明見 README.md",
+  "scripts": {
+    "font": "python3 -I tools/fetch_font.py tool-endcard",
+    "check": "cd tool-endcard && ../node_modules/.bin/hyperframes check"
+  },
+  "dependencies": {
+    "gsap": "3.15.0",
+    "hyperframes": "0.9.104"
+  }
+}

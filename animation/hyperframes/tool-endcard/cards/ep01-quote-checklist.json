@@ -1,0 +1,16 @@
+{
+  "episode": "EP1〈報價單上漏掉的那一行〉",
+  "title": "報價送出前檢核表",
+  "lead": "8 大類、46 項,送出前逐項打勾",
+  "item1": "材料",
+  "item2": "工資",
+  "item3": "機具與耗材",
+  "item4": "間接費用",
+  "item5": "管理費與利潤",
+  "item6": "稅與總價",
+  "item7": "報價文字",
+  "item8": "最後一步",
+  "final": "送出前,請另一個人再看一次。",
+  "url1": "rob60202-afk.github.io",
+  "url2": "/tools/quote-checklist"
+}

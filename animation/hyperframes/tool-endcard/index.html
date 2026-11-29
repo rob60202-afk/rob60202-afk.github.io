@@ -1,0 +1,335 @@
+<!doctype html>
+<html
+  lang="zh-Hant"
+  data-resolution="portrait"
+  data-composition-variables='[
+    {"id":"episode","type":"string","label":"集數","default":"EP1〈報價單上漏掉的那一行〉"},
+    {"id":"sub","type":"string","label":"副標","default":"網頁勾選・可下載 Excel","maxLength":14},
+    {"id":"title","type":"string","label":"工具名稱","default":"報價送出前檢核表","maxLength":8},
+    {"id":"lead","type":"string","label":"一句話","default":"8 大類、46 項,送出前逐項打勾","maxLength":18},
+    {"id":"item1","type":"string","label":"項目 1","default":"材料","maxLength":6},
+    {"id":"item2","type":"string","label":"項目 2","default":"工資","maxLength":6},
+    {"id":"item3","type":"string","label":"項目 3","default":"機具與耗材","maxLength":6},
+    {"id":"item4","type":"string","label":"項目 4","default":"間接費用","maxLength":6},
+    {"id":"item5","type":"string","label":"項目 5","default":"管理費與利潤","maxLength":6},
+    {"id":"item6","type":"string","label":"項目 6","default":"稅與總價","maxLength":6},
+    {"id":"item7","type":"string","label":"項目 7","default":"報價文字","maxLength":6},
+    {"id":"item8","type":"string","label":"項目 8","default":"最後一步","maxLength":6},
+    {"id":"final","type":"string","label":"結尾句","default":"送出前,請另一個人再看一次。","maxLength":14},
+    {"id":"url1","type":"string","label":"網址(網域)","default":"rob60202-afk.github.io"},
+    {"id":"url2","type":"string","label":"網址(路徑)","default":"/tools/quote-checklist"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      /* 中文字型:只含片中用到的字,改字後重跑 tools/fetch_font.py */
+      @font-face {
+        font-family: "Noto Sans TC";
+        font-weight: 500;
+        font-style: normal;
+        font-display: block;
+        src: url("assets/fonts/noto-sans-tc-500.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Noto Sans TC";
+        font-weight: 700;
+        font-style: normal;
+        font-display: block;
+        src: url("assets/fonts/noto-sans-tc-700.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Noto Sans TC";
+        font-weight: 900;
+        font-style: normal;
+        font-display: block;
+        src: url("assets/fonts/noto-sans-tc-900.woff2") format("woff2");
+      }
+      /* 頻道配色:跟工具網站與分享圖一致 */
+      :root {
+        --ground: #f4f2ed;
+        --grid: rgba(10, 20, 33, 0.055);
+        --ink: #0a1421;
+        --ink-2: #33404f;
+        --muted: #526171;
+        --lime: #b7f33d;
+        --paper: #ffffff;
+        --rule: #e3dfd6;
+        --font-display: "Noto Sans TC", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      /*
+        版面都放在三個平台(TikTok、Reels、Shorts)都不會被介面蓋住的範圍:
+        由上往下 288–1248 px、左右 120–888 px;840 px 以下右邊界縮到 780 px。
+      */
+      #card {
+        position: absolute;
+        inset: 0;
+        font-family: var(--font-display);
+        color: var(--ink);
+      }
+      #bg {
+        position: absolute;
+        inset: 0;
+        background-color: var(--ground);
+        background-image:
+          linear-gradient(var(--grid) 2px, transparent 2px),
+          linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+        background-size: 60px 60px;
+      }
+      #chip {
+        position: absolute;
+        left: 120px;
+        top: 288px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 40px;
+        font-weight: 900;
+        line-height: 1;
+        padding: 15px 22px;
+        border-radius: 13px;
+        box-shadow: 7px 7px 0 var(--lime);
+      }
+      #excel {
+        position: absolute;
+        left: 352px;
+        top: 288px;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 70px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      #avatar {
+        position: absolute;
+        left: 738px;
+        top: 288px;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 5px solid var(--ink);
+        object-fit: cover;
+      }
+      #episode {
+        position: absolute;
+        left: 120px;
+        top: 376px;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 36px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      #title {
+        position: absolute;
+        left: 120px;
+        top: 452px;
+        font-size: 92px;
+        font-weight: 900;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+      #lead {
+        position: absolute;
+        left: 120px;
+        top: 572px;
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 48px;
+        color: var(--ink-2);
+        white-space: nowrap;
+      }
+      #list {
+        position: absolute;
+        left: 120px;
+        top: 650px;
+        width: 660px;
+        padding: 12px 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: var(--paper);
+        border: 4px solid var(--ink);
+        border-radius: 24px;
+        box-shadow: 8px 8px 0 var(--ink);
+      }
+      .cell {
+        display: flex;
+        align-items: center;
+        height: 66px;
+        padding-left: 6px;
+      }
+      .cell:nth-child(n + 3) {
+        border-top: 2px dashed var(--rule);
+      }
+      .box {
+        position: relative;
+        flex: none;
+        width: 42px;
+        height: 42px;
+        border: 4px solid var(--ink);
+        border-radius: 9px;
+        background: var(--paper);
+      }
+      .tick {
+        position: absolute;
+        inset: -4px;
+        border-radius: 9px;
+        background: var(--lime);
+        border: 4px solid var(--ink);
+      }
+      .tick svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .item {
+        margin-left: 14px;
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      #final {
+        position: absolute;
+        left: 120px;
+        top: 974px;
+        isolation: isolate;
+        font-size: 40px;
+        font-weight: 900;
+        line-height: 50px;
+        white-space: nowrap;
+      }
+      #final-hl {
+        position: absolute;
+        left: -6px;
+        right: -6px;
+        bottom: 3px;
+        height: 20px;
+        background: var(--lime);
+        z-index: -1;
+      }
+      #panel {
+        position: absolute;
+        left: 120px;
+        top: 1048px;
+        width: 660px;
+        padding: 20px 26px 22px;
+        background: var(--ink);
+        border-radius: 20px;
+        box-shadow: 7px 7px 0 var(--lime);
+      }
+      #cta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #fff;
+        font-size: 36px;
+        font-weight: 900;
+        line-height: 45px;
+      }
+      #arrow {
+        display: inline-block;
+        color: var(--lime);
+      }
+      .url {
+        color: var(--lime);
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 36px;
+        white-space: nowrap;
+      }
+      #url1 {
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="7"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div id="card" class="clip" data-start="0" data-duration="7" data-track-index="0" data-track-kind="graphics">
+        <div id="bg"></div>
+        <div id="chip">免費工具</div>
+        <div id="excel" data-var-text="sub">網頁勾選・可下載 Excel</div>
+        <img id="avatar" src="assets/avatar.png" alt="阿樹與陳師傅" />
+        <div id="episode" data-var-text="episode">EP1〈報價單上漏掉的那一行〉</div>
+        <div id="title" data-var-text="title">報價送出前檢核表</div>
+        <div id="lead" data-var-text="lead">8 大類、46 項,送出前逐項打勾</div>
+        <div id="list">
+          <div class="cell" id="cell1"><div class="box"><div class="tick" id="tick1"><svg viewBox="0 0 42 42"><path d="M9 22 L18 30 L33 12" fill="none" stroke="#0a1421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="item" data-var-text="item1">材料</div></div>
+          <div class="cell" id="cell2"><div class="box"><div class="tick" id="tick2"><svg viewBox="0 0 42 42"><path d="M9 22 L18 30 L33 12" fill="none" stroke="#0a1421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="item" data-var-text="item2">工資</div></div>
+          <div class="cell" id="cell3"><div class="box"><div class="tick" id="tick3"><svg viewBox="0 0 42 42"><path d="M9 22 L18 30 L33 12" fill="none" stroke="#0a1421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="item" data-var-text="item3">機具與耗材</div></div>
+          <div class="cell" id="cell4"><div class="box"><div class="tick" id="tick4"><svg viewBox="0 0 42 42"><path d="M9 22 L18 30 L33 12" fill="none" stroke="#0a1421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="item" data-var-text="item4">間接費用</div></div>
+          <div class="cell" id="cell5"><div class="box"><div class="tick" id="tick5"><svg viewBox="0 0 42 42"><path d="M9 22 L18 30 L33 12" fill="none" stroke="#0a1421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="item" data-var-text="item5">管理費與利潤</div></div>
+          <div class="cell" id="cell6"><div class="box"><div class="tick" id="tick6"><svg viewBox="0 0 42 42"><path d="M9 22 L18 30 L33 12" fill="none" stroke="#0a1421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="item" data-var-text="item6">稅與總價</div></div>
+          <div class="cell" id="cell7"><div class="box"><div class="tick" id="tick7"><svg viewBox="0 0 42 42"><path d="M9 22 L18 30 L33 12" fill="none" stroke="#0a1421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="item" data-var-text="item7">報價文字</div></div>
+          <div class="cell" id="cell8"><div class="box"><div class="tick" id="tick8"><svg viewBox="0 0 42 42"><path d="M9 22 L18 30 L33 12" fill="none" stroke="#0a1421" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="item" data-var-text="item8">最後一步</div></div>
+        </div>
+        <div id="final"><span id="final-hl"></span><span data-var-text="final">送出前,請另一個人再看一次。</span></div>
+        <div id="panel">
+          <div id="cta">連結在說明欄 <span id="arrow">↓</span></div>
+          <div class="url" id="url1" data-var-text="url1">rob60202-afk.github.io</div>
+          <div class="url" id="url2" data-var-text="url2">/tools/quote-checklist</div>
+        </div>
+      </div>
+
+      <!-- 音效:每打一個勾一聲,結尾句一聲(時間 = 打勾動畫的時間) -->
+      <audio id="tick-sfx1" class="clip" data-start="0.91" data-duration="0.1" data-track-index="1" data-volume="1" src="assets/tick.wav"></audio>
+      <audio id="tick-sfx2" class="clip" data-start="1.17" data-duration="0.1" data-track-index="1" data-volume="1" src="assets/tick.wav"></audio>
+      <audio id="tick-sfx3" class="clip" data-start="1.43" data-duration="0.1" data-track-index="1" data-volume="1" src="assets/tick.wav"></audio>
+      <audio id="tick-sfx4" class="clip" data-start="1.69" data-duration="0.1" data-track-index="1" data-volume="1" src="assets/tick.wav"></audio>
+      <audio id="tick-sfx5" class="clip" data-start="1.95" data-duration="0.1" data-track-index="1" data-volume="1" src="assets/tick.wav"></audio>
+      <audio id="tick-sfx6" class="clip" data-start="2.21" data-duration="0.1" data-track-index="1" data-volume="1" src="assets/tick.wav"></audio>
+      <audio id="tick-sfx7" class="clip" data-start="2.47" data-duration="0.1" data-track-index="1" data-volume="1" src="assets/tick.wav"></audio>
+      <audio id="tick-sfx8" class="clip" data-start="2.73" data-duration="0.1" data-track-index="1" data-volume="1" src="assets/tick.wav"></audio>
+      <audio id="done-sfx" class="clip" data-start="3.12" data-duration="0.62" data-track-index="1" data-volume="1" src="assets/done.wav"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // 第 0 格就有工具名稱(社群平台拿第一格當縮圖),其餘依序進場
+      tl.fromTo("#excel", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.out" }, 0.15);
+      tl.fromTo("#lead", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 0.25);
+      tl.fromTo("#list", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 0.45);
+
+      // 清單:一格一格出來,接著打勾;打勾時間 = 音效時間(下方 audio 的 data-start)
+      const CELL_START = 0.75;
+      const CELL_STEP = 0.26;
+      for (let i = 0; i < 8; i++) {
+        const t = CELL_START + i * CELL_STEP;
+        tl.fromTo(`#cell${i + 1}`, { x: -18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.24, ease: "power2.out" }, t);
+        tl.fromTo(`#tick${i + 1}`, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.24, ease: "back.out(2.2)" }, t + 0.14);
+      }
+
+      // 結尾句與連結
+      tl.fromTo("#final", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 2.95);
+      tl.fromTo("#final-hl", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power2.inOut", transformOrigin: "0% 50%" }, 3.12);
+      tl.fromTo("#panel", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 3.45);
+      tl.fromTo("#arrow", { y: 0 }, { y: 9, duration: 0.33, ease: "sine.inOut", yoyo: true, repeat: 7 }, 3.95);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

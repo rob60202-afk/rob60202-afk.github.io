@@ -3,3 +3,6 @@ __pycache__/
 animation/output/
 animation/films/*/engine/
 animation/films/*/out/
+animation/hyperframes/node_modules/
+animation/hyperframes/*/out/
+animation/hyperframes/*/.hyperframes/
