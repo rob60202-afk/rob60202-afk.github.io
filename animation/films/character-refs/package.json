@@ -1,0 +1,8 @@
+{
+  "name": "character-refs",
+  "private": true,
+  "description": "Character reference images (阿樹, 陳師傅) for AI video models such as Seedance, drawn in code with the same engine and cast as the episodes.",
+  "scripts": {
+    "build": "bash build.sh"
+  }
+}

@@ -21,6 +21,7 @@ animation/
 ├── vendor/animation-studio-engine/   繪圖引擎的正本(MIT 授權,見資料夾內 LICENSE)
 ├── lib/                  長片共用的工具(長片做法見 lib/LONGFORM.md)
 ├── hyperframes/          設計動畫(片尾工具卡等),用 HeyGen 開源的 HyperFrames,見 hyperframes/README.md
+├── seedance/             AI 影片(Seedance)的做法、費用、角色參考圖 refs/(由 films/character-refs 算出),見 seedance/README.md
 ├── tools/piper           配音轉接程式:引擎呼叫 piper 時,實際用 gTTS 合成
 ├── tools/restore-engines.sh
 └── series/               題庫、腳本、審查紀錄、上架資料
